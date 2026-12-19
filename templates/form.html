@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">{{ 'Edit' if is_edit else 'Tambah' }} {{ model.title }}</h3>
+<div class="card shadow-sm"><div class="card-body">
+<form method="post" enctype="multipart/form-data">
+  {% for f in model.fields %}
+    {% if not (key == 'arsip' and f.name == 'nim' and current_user and current_user.role == 'mahasiswa') %}
+      {% set val = row[f.name] if (row and f.name in row) else f.default %}
+      {% set val = '' if val is none else val %}
+      {% set need = f.required and not (is_edit and f.type in ['file', 'password']) %}
+      <div class="mb-3">
+        {% if f.type == 'checkbox' %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="{{ f.name }}" value="1" id="{{ f.name }}" {{ 'checked' if val else '' }}>
+            <label class="form-check-label" for="{{ f.name }}">{{ f.label }}</label>
+          </div>
+        {% else %}
+          <label class="form-label">{{ f.label }}{% if f.required %} *{% endif %}</label>
+          {% if f.type == 'select' %}
+            <select name="{{ f.name }}" class="form-select" {{ 'required' if need else '' }}>
+              {% if not f.required %}<option value="">-- kosong --</option>{% endif %}
+              {% for v, l in f.get_options() %}
+                <option value="{{ v }}" {{ 'selected' if val|string == v|string else '' }}>{{ l }}</option>
+              {% endfor %}
+            </select>
+          {% elif f.type == 'textarea' %}
+            <textarea name="{{ f.name }}" rows="3" class="form-control">{{ val }}</textarea>
+          {% elif f.type == 'file' %}
+            <input type="file" name="{{ f.name }}" class="form-control" {{ 'required' if need else '' }}>
+            {% if is_edit %}<div class="form-text">File saat ini: {{ row.nama_file_asli }} (kosongkan jika tidak ingin mengganti)</div>{% endif %}
+          {% elif f.type == 'password' %}
+            <input type="password" name="{{ f.name }}" class="form-control" {{ 'required' if need else '' }}>
+            {% if is_edit %}<div class="form-text">Kosongkan jika tidak ingin mengganti password.</div>{% endif %}
+          {% else %}
+            <input type="{{ f.type }}" name="{{ f.name }}" value="{{ val }}" class="form-control"
+                   {{ 'required' if need else '' }} {{ 'readonly' if (f.readonly_on_edit and is_edit) else '' }}>
+          {% endif %}
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endfor %}
+  <button class="btn btn-primary">Simpan</button>
+  <a class="btn btn-secondary" href="{{ url_for('index', model_name=key) }}">Batal</a>
+</form>
+</div></div>
+{% endblock %}

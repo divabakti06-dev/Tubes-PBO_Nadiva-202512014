@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - Arsip Dokumen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbcfcf; --card: #fefefe; --ink: #1c1a2e; --muted: #6b6880;
+      --line: #c9c6d6; --coral: #f25a64; --coral-dark: #e0434e;
+      --mustard: #d9902b; --yellow-line: #f3c77a; --link: #3d2f6b;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(48rem 26rem at 90% -10%, #ffe3df, transparent 62%),
+        radial-gradient(44rem 26rem at -8% 108%, #ffe3df, transparent 62%), var(--bg);
+      display: grid; place-items: center; padding: 24px;
+    }
+    .login-card {
+      width: 100%; max-width: 960px; background: var(--card); border-radius: 30px; padding: 26px;
+      display: grid; grid-template-columns: 461px 1fr;
+      box-shadow: 0 28px 70px rgba(214, 95, 95, .2);
+    }
+    .art img { width: 461px; height: auto; display: block; }
+
+    .form-side { display: flex; flex-direction: column; padding: 34px 34px 6px 36px; }
+    h1 { margin: 0 0 38px; text-align: center; font-size: 1.9rem; font-weight: 700; letter-spacing: -.01em; }
+    .alert { background: #fde8ea; color: #8f1d29; border: 1px solid #f6b9bf; border-radius: 12px; padding: 10px 14px; font-size: .85rem; margin-bottom: 18px; }
+    .alert.success { background: #e6f6ec; color: #17603a; border-color: #b6e2c6; }
+
+    .field { margin-bottom: 20px; }
+    label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 8px; }
+    .input {
+      display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px;
+      border: 1.5px solid var(--line); border-radius: 14px; background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus-within { border-color: var(--yellow-line); box-shadow: 0 0 0 4px rgba(243, 199, 122, .3); }
+    .input svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+    .input .sep { width: 1px; height: 22px; background: var(--line); flex: none; }
+    .input input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: .95rem; color: var(--ink); }
+    .toggle { border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; border-radius: 6px; }
+    .toggle:focus-visible { outline: 2px solid var(--mustard); outline-offset: 2px; }
+    .toggle .off { display: none; } .toggle.shown .on { display: none; } .toggle.shown .off { display: block; }
+
+    .lupa { display: block; text-align: right; margin: -6px 0 26px; font-size: .85rem; font-weight: 500; color: var(--mustard); }
+    .btn {
+      width: 100%; height: 54px; border: 0; border-radius: 14px; cursor: pointer;
+      background: var(--coral); color: #fff; font: inherit; font-weight: 700; font-size: 1.05rem;
+      transition: background .15s, transform .05s;
+    }
+    .btn:hover { background: var(--coral-dark); } .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 3px solid var(--yellow-line); outline-offset: 3px; }
+
+    .daftar { margin: auto 0 0; padding-top: 24px; text-align: center; font-size: .88rem; }
+    .daftar a { color: var(--link); font-weight: 700; text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .login-card { grid-template-columns: 1fr; max-width: 440px; }
+      .art { display: none; }
+      .form-side { padding: 20px 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <aside class="art">
+      <img src="{{ url_for('static', filename='img/login_maskot.png') }}" alt="Arsip Dokumen">
+    </aside>
+
+    <section class="form-side">
+      <h1>Login</h1>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="alert {{ 'success' if cat == 'success' else '' }}" role="alert">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post" autocomplete="on">
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            <span class="sep"></span>
+            <input id="username" name="username" type="text" placeholder="Masukkan username" required autofocus autocomplete="username">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input">
+            <button type="button" class="toggle" id="toggle" aria-label="Tampilkan password">
+              <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            </button>
+            <span class="sep"></span>
+            <input id="password" name="password" type="password" placeholder="Masukkan password" required autocomplete="current-password">
+          </div>
+        </div>
+
+        <a class="lupa" href="#" data-info="Hubungi admin untuk mereset password.">Lupa password?</a>
+        <button class="btn" type="submit">Masuk</button>
+      </form>
+
+      <p class="daftar">Belum punya akun? <a href="#" data-info="Silakan hubungi admin untuk dibuatkan akun.">Silahkan hubungin admin</a></p>
+    </section>
+  </main>
+
+  <script>
+    const toggle = document.getElementById("toggle");
+    const pass = document.getElementById("password");
+    toggle.addEventListener("click", () => {
+      const show = pass.type === "password";
+      pass.type = show ? "text" : "password";
+      toggle.classList.toggle("shown", show);
+      toggle.setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
+    });
+    document.querySelectorAll("[data-info]").forEach(el =>
+      el.addEventListener("click", e => { e.preventDefault(); alert(el.dataset.info); }));
+  </script>
+</body>
+</html>
